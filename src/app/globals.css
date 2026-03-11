@@ -1,2 +1,37 @@
 @import "tailwindcss";
-@source "../../node_modules/@will-and/design-system/dist";
+@import "@will-and/design-system/style.css";
+
+@theme inline {
+    --color-primary: #10b981;
+    /* Emerald-500 (Green) */
+    --color-primary-foreground: #ffffff;
+
+    --color-secondary: #ffffff;
+    --color-secondary-foreground: #171717;
+
+    --color-muted: #f3f4f6;
+    /* Gray-100 */
+    --color-muted-foreground: #6b7280;
+    /* Gray-500 */
+
+    --color-accent: #10b981;
+    --color-accent-foreground: #ffffff;
+
+    --color-background: #ffffff;
+    --color-foreground: #171717;
+
+    --color-border: #000000;
+    /* For the "border-right black" request, but we'll use specific classes usually */
+}
+
+:root {
+    --background: #ffffff;
+    --foreground: #171717;
+    --radius: 0.75rem;
+}
+
+body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), sans-serif;
+}

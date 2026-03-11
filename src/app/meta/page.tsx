@@ -12,23 +12,35 @@ import {
     Label,
     Textarea,
 } from '@will-and/design-system';
+import { RequestViewer } from '@/components/RequestViewer';
 
 export default function MetaPage() {
+    const [metaToken, setMetaToken] = useState('');
     const [recipientId, setRecipientId] = useState('');
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
     const [response, setResponse] = useState<any>(null);
     const [outgoing, setOutgoing] = useState<any>(null);
 
+    useEffect(() => {
+        const saved = JSON.parse(localStorage.getItem('api_tester_keys') || '{}');
+        if (saved.metaToken) setMetaToken(saved.metaToken);
+    }, []);
+
+    const saveKey = (key: string, value: string) => {
+        const saved = JSON.parse(localStorage.getItem('api_tester_keys') || '{}');
+        saved[key] = value;
+        localStorage.setItem('api_tester_keys', JSON.stringify(saved));
+    };
+
     const handleSend = async () => {
-        const keys = JSON.parse(localStorage.getItem('api_tester_keys') || '{}');
-        if (!keys.metaToken) {
-            alert('Please set Meta Page Access Token in Settings first.');
+        if (!metaToken) {
+            alert('Please set Meta Page Access Token first.');
             return;
         }
 
         setLoading(true);
-        const url = `https://graph.facebook.com/v19.0/me/messages?access_token=${keys.metaToken}`;
+        const url = `https://graph.facebook.com/v19.0/me/messages?access_token=${metaToken}`;
         const payload = {
             recipient: { id: recipientId },
             message: { text: message },
@@ -58,60 +70,79 @@ export default function MetaPage() {
 
     return (
         <div className="space-y-6">
-            <h1 className="text-3xl font-bold">Meta (Instagram) Send API</h1>
+            <h1 className="text-3xl font-bold text-primary">Meta (Instagram) Send API</h1>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Request Parameters</CardTitle>
-                        <CardDescription>Simulate sending an Instagram message.</CardDescription>
-                    </CardHeader>
-                    <CardContent internalClassName="space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="recipientId">Instagram User ID</Label>
-                            <Input
-                                id="recipientId"
-                                placeholder="123456789..."
-                                value={recipientId}
-                                onChange={(e) => setRecipientId(e.target.value)}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="message">Message Text</Label>
-                            <Textarea
-                                id="message"
-                                placeholder="Hello from API Tester!"
-                                value={message}
-                                onChange={(e) => setMessage(e.target.value)}
-                            />
-                        </div>
-                        <Button
-                            onClick={handleSend}
-                            loading={loading}
-                            internalClassName="w-full"
-                        >
-                            Send Message
-                        </Button>
-                    </CardContent>
-                </Card>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                <div className="space-y-6">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Meta Credentials</CardTitle>
+                            <CardDescription>Set your Page Access Token here.</CardDescription>
+                        </CardHeader>
+                        <CardContent internalClassName="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="metaToken">Page Access Token</Label>
+                                <Input
+                                    id="metaToken"
+                                    type="password"
+                                    placeholder="EAA..."
+                                    value={metaToken}
+                                    onChange={(e) => {
+                                        setMetaToken(e.target.value);
+                                        saveKey('metaToken', e.target.value);
+                                    }}
+                                />
+                            </div>
+                        </CardContent>
+                    </Card>
 
-                <Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Request Parameters</CardTitle>
+                            <CardDescription>Simulate sending an Instagram message.</CardDescription>
+                        </CardHeader>
+                        <CardContent internalClassName="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="recipientId">Instagram User ID</Label>
+                                <Input
+                                    id="recipientId"
+                                    placeholder="123456789..."
+                                    value={recipientId}
+                                    onChange={(e) => setRecipientId(e.target.value)}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="message">Message Text</Label>
+                                <Textarea
+                                    id="message"
+                                    placeholder="Hello from API Tester!"
+                                    value={message}
+                                    onChange={(e) => setMessage(e.target.value)}
+                                />
+                            </div>
+                            <Button
+                                onClick={handleSend}
+                                size="md"
+                                internalClassName="w-64 bg-[#10b981] hover:bg-[#059669] text-white border-0 mx-auto"
+                            >
+                                Send Message
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                <Card internalClassName="h-full">
                     <CardHeader>
                         <CardTitle>Live Output</CardTitle>
                     </CardHeader>
                     <CardContent internalClassName="space-y-4">
+                        <RequestViewer data={outgoing} />
                         <div>
-                            <Label className="text-xs uppercase text-muted-foreground">Outgoing Request</Label>
-                            <pre className="mt-1 p-3 bg-muted rounded-md text-xs overflow-auto max-h-48">
-                                {outgoing ? JSON.stringify(outgoing, null, 2) : '// No request sent yet'}
-                            </pre>
-                        </div>
-                        <div>
-                            <Label className="text-xs uppercase text-muted-foreground">Incoming Response</Label>
-                            <pre className="mt-1 p-3 bg-muted rounded-md text-xs overflow-auto max-h-64 font-mono">
+                            <Label internalClassName="text-xs uppercase text-muted-foreground">Incoming Response</Label>
+                            <pre className="mt-1 p-3 bg-muted rounded-md text-xs overflow-auto max-h-[500px] font-mono border">
                                 {response ? (
                                     <>
-                                        <div className={response.status >= 400 ? 'text-destructive' : 'text-primary'}>
+                                        <div className={response.status >= 400 ? 'text-destructive font-bold' : 'text-primary font-bold'}>
                                             Status: {response.status} {response.statusText}
                                         </div>
                                         {JSON.stringify(response.data, null, 2)}
